@@ -103,7 +103,7 @@ RUN curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg \
 # npm skips the package's install scripts here. That's harmless: its
 # postinstall only checks the Node.js version, and the skipped native builds
 # (ssh2, cpu-features) are optional speedups with pure-JS fallbacks.
-ARG CATALYST_CLI_VERSION=1.29.1
+ARG CATALYST_CLI_VERSION=1.29.3
 RUN npm install -g zcatalyst-cli@${CATALYST_CLI_VERSION} \
     && catalyst --version
 
