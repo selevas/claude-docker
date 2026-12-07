@@ -113,7 +113,7 @@ RUN npm install -g zcatalyst-cli@${CATALYST_CLI_VERSION} \
 # disabled. Its background `npm install -g` skips install.cjs, which leaves
 # bin/claude.exe as a stub and breaks every launch after the first.
 COPY managed-settings.json /etc/claude-code/managed-settings.json
-ARG CLAUDE_CODE_VERSION=2.1.186
+ARG CLAUDE_CODE_VERSION=2.1.337
 ENV DISABLE_AUTOUPDATER=1
 RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} \
     && node "$(npm root -g)/@anthropic-ai/claude-code/install.cjs" \
