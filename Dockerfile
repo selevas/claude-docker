@@ -125,6 +125,13 @@ RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} \
 # bind-mounted files owned by the host user are accessible as root here.
 # HOME is set to match the .claude bind mount target in run.sh.
 ENV HOME=/root
+
+# TERM arrives as plain "xterm" with no COLORTERM, so Claude Code assumes 16
+# colors and maps theme RGB values to the nearest basic color. The host
+# terminal supports 24-bit color. TERM itself is left generic because the
+# host's terminfo entry (e.g. xterm-kitty) isn't installed in the image.
+ENV COLORTERM=truecolor
+
 ENV PNPM_HOME=/root/.local/share/pnpm
 ENV PATH="/root/.local/bin:${PNPM_HOME}:${PATH}"
 
