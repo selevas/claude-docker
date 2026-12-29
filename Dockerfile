@@ -98,6 +98,16 @@ RUN curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg \
     && rm -rf /var/lib/apt/lists/* \
     && gcloud --version
 
+# Headless Chromium for Playwright: system libraries and fonts only.
+#
+# The browser itself is downloaded per repo, since Playwright only runs the
+# build matching its own package version. Playwright's installer knows the
+# package list for the distro. The libraries rarely change between releases,
+# so this pin needn't track the version a repo uses.
+ARG PLAYWRIGHT_VERSION=1.66.0
+RUN npx -y playwright@${PLAYWRIGHT_VERSION} install-deps chromium \
+    && rm -rf /var/lib/apt/lists/*
+
 # Zoho Catalyst CLI, pinned
 #
 # npm skips the package's install scripts here. That's harmless: its
