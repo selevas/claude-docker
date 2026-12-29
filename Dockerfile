@@ -108,6 +108,10 @@ ARG PLAYWRIGHT_VERSION=1.66.0
 RUN npx -y playwright@${PLAYWRIGHT_VERSION} install-deps chromium \
     && rm -rf /var/lib/apt/lists/*
 
+# Browsers go on the core repo's bind mount, so they survive a rebuild
+# instead of landing in /root/.cache, which is lost with the container.
+ENV PLAYWRIGHT_BROWSERS_PATH=/workspace/core/.playwright-browsers
+
 # Zoho Catalyst CLI, pinned
 #
 # npm skips the package's install scripts here. That's harmless: its
