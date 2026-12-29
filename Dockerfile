@@ -170,14 +170,19 @@ RUN npm install -g pnpm@${PNPM_VERSION} \
     && node "$(npm root -g)/pnpm/install.js" \
     && pnpm --version
 
-# pnpm configuration, written to the home-level .npmrc.
+# pnpm configuration, as environment variables.
 #
-# manage-package-manager-versions=false
-#   pnpm 9+ otherwise honours the "packageManager" field in package.json and
+# pnpm 11+ reads only auth settings from .npmrc and ignored these there, and
+# its global config.yaml refuses manage-package-manager-versions. Environment
+# variables work for both, and keep them out of npm's config, which warned
+# about them on every call.
+#
+# pnpm_config_manage_package_manager_versions=false
+#   pnpm otherwise honours the "packageManager" field in package.json and
 #   self-downloads a matching version on every fresh container. Disabling it
 #   means the image's pinned PNPM_VERSION above always wins.
 #
-# store-dir=/workspace/.pnpm-store
+# pnpm_config_store_dir=/workspace/.pnpm-store
 #   run.sh bind-mounts a host directory here (PNPM_STORE_DIR, default
 #   ~/.cache/claude-sandbox/pnpm-store), so the store survives the --rm
 #   container and is shared by every sandbox running side by side. pnpm's
@@ -187,11 +192,8 @@ RUN npm install -g pnpm@${PNPM_VERSION} \
 #   sit on the same host filesystem, so pnpm falls back to copying packages
 #   into node_modules instead of hardlinking. Installs still skip the
 #   network; they just use more disk per project.
-RUN mkdir -p /root \
-    && printf '%s\n' \
-        'manage-package-manager-versions=false' \
-        'store-dir=/workspace/.pnpm-store' \
-        >> /root/.npmrc
+ENV pnpm_config_manage_package_manager_versions=false \
+    pnpm_config_store_dir=/workspace/.pnpm-store
 
 WORKDIR /workspace
 

@@ -63,7 +63,8 @@ shift $((OPTIND - 1))
 touch "${HOME}/.claude.json"
 
 # pnpm store, shared by every sandbox and kept across container runs.
-# Mounted at /workspace/.pnpm-store, which the image's .npmrc points at.
+# Mounted at /workspace/.pnpm-store, which the image's pnpm_config_store_dir
+# points at.
 PNPM_STORE="${PNPM_STORE_DIR:-${HOME}/.cache/claude-sandbox/pnpm-store}"
 mkdir -p "${PNPM_STORE}"
 
