@@ -27,6 +27,8 @@ Environment:
   DEV_EXTERNAL_PORT  Host port for the dev server (default: 5173)
   DEV_INTERNAL_PORT  Container port for the dev server (default: 5173)
   PNPM_STORE_DIR     Host pnpm store (default: ~/.cache/claude-sandbox/pnpm-store)
+  PLAYWRIGHT_BROWSERS_DIR  Host Playwright browser cache
+                     (default: ~/.cache/claude-sandbox/playwright-browsers)
   CLOUDSDK_CONFIG    Host gcloud config dir used by --gcloud (default: ~/.config/gcloud)
   CATALYST_CONFIG_DIR  Host Catalyst config dir used by --catalyst
                      (default: ~/.config/zcatalyst-cli-nodejs)
@@ -64,6 +66,12 @@ touch "${HOME}/.claude.json"
 # Mounted at /workspace/.pnpm-store, which the image's .npmrc points at.
 PNPM_STORE="${PNPM_STORE_DIR:-${HOME}/.cache/claude-sandbox/pnpm-store}"
 mkdir -p "${PNPM_STORE}"
+
+# Playwright browsers, shared by every sandbox and kept across container runs.
+# Mounted at /workspace/.playwright-browsers, which the image's
+# PLAYWRIGHT_BROWSERS_PATH points at.
+PLAYWRIGHT_BROWSERS="${PLAYWRIGHT_BROWSERS_DIR:-${HOME}/.cache/claude-sandbox/playwright-browsers}"
+mkdir -p "${PLAYWRIGHT_BROWSERS}"
 
 # Build extra mount flags from any additional arguments.
 # Usage: claude-docker [-p external-port] [--gcloud] [--catalyst] [extra-path ...]
@@ -103,6 +111,7 @@ podman run -it --rm \
   -v "${HOME}/.claude.json":/root/.claude.json \
   -v "$(pwd)":/workspace/"${PROJECT_NAME}" \
   -v "${PNPM_STORE}":/workspace/.pnpm-store \
+  -v "${PLAYWRIGHT_BROWSERS}":/workspace/.playwright-browsers \
   -v "${HOME}/.gitconfig":/root/.gitconfig:ro \
   -p "127.0.0.1:${EXTERNAL_PORT}:${INTERNAL_PORT}" \
   "${EXTRA_MOUNTS[@]+"${EXTRA_MOUNTS[@]}"}" \

@@ -108,9 +108,13 @@ ARG PLAYWRIGHT_VERSION=1.66.0
 RUN npx -y playwright@${PLAYWRIGHT_VERSION} install-deps chromium \
     && rm -rf /var/lib/apt/lists/*
 
-# Browsers go on the core repo's bind mount, so they survive a rebuild
-# instead of landing in /root/.cache, which is lost with the container.
-ENV PLAYWRIGHT_BROWSERS_PATH=/workspace/core/.playwright-browsers
+# Browsers go in a host cache that run.sh bind-mounts here
+# (PLAYWRIGHT_BROWSERS_DIR, default ~/.cache/claude-sandbox/playwright-browsers),
+# so each version downloads once per machine and is shared by every sandbox,
+# instead of landing in /root/.cache, which is lost with the --rm container.
+# Playwright keeps each browser version in its own subdirectory and locks the
+# directory while installing, so concurrent sandboxes are safe.
+ENV PLAYWRIGHT_BROWSERS_PATH=/workspace/.playwright-browsers
 
 # Zoho Catalyst CLI, pinned
 #
