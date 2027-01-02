@@ -125,6 +125,22 @@ ARG CATALYST_CLI_VERSION=1.29.3
 RUN npm install -g zcatalyst-cli@${CATALYST_CLI_VERSION} \
     && catalyst --version
 
+# Godot editor (standard build, no C#), which doubles as the CLI for running,
+# importing and exporting projects with --headless.
+#
+# Upstream omits a zero patch number, so 4.8.0 is released as "4.8". The
+# checksum comes from the release's SHA512-SUMS.txt; update both together.
+# Export templates aren't included, as they add over a gigabyte.
+ARG GODOT_VERSION=4.8
+ARG GODOT_SHA512=3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+RUN godot="Godot_v${GODOT_VERSION}-stable_linux.x86_64" \
+    && curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/${godot}.zip" \
+    && echo "${GODOT_SHA512}  /tmp/godot.zip" | sha512sum -c - \
+    && unzip -q /tmp/godot.zip -d /tmp \
+    && install -m 755 "/tmp/${godot}" /usr/local/bin/godot \
+    && rm /tmp/godot.zip "/tmp/${godot}" \
+    && godot --headless --version
+
 # Claude Code CLI
 #
 # The version is pinned via CLAUDE_CODE_VERSION, so the in-app auto-updater is
